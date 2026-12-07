@@ -30,6 +30,13 @@ module.exports = {
     libraryTarget: "commonjs",
   },
   plugins: [
+    new webpack.optimize.LimitChunkCountPlugin({ maxChunks: 1 }), // 只产出单个 main.js
+    // 新版依赖用 node: 前缀（node:url 等），webpack 不认；去掉前缀让它走下面的
+    // resolve.fallback（url/、crypto-browserify、fs:false ...）。
+    new webpack.NormalModuleReplacementPlugin(/^node:/, (resource) => {
+      resource.request = resource.request.replace(/^node:/, "");
+    }),
+
     new webpack.DefinePlugin({
       "global.DEFAULT_DROPBOX_APP_KEY": `"${DEFAULT_DROPBOX_APP_KEY}"`,
       "global.DEFAULT_ONEDRIVE_CLIENT_ID": `"${DEFAULT_ONEDRIVE_CLIENT_ID}"`,
@@ -132,6 +139,7 @@ module.exports = {
     obsidian: "commonjs2 obsidian",
   },
   optimization: {
+
     minimize: true,
     minimizer: [new TerserPlugin({ extractComments: false })],
   },
